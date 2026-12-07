@@ -1,21 +1,32 @@
-# Telegram bot which notifies when something sent to API
+# ntfc — API → Telegram
 
-This is a simple Telegram bot which notifies when something sent to API.
+Принимает POST и пересылает сообщение в Telegram-чат.
 
-## Installation
+## Настройка
 
-1. Clone this repository.
-2. Replace ```YOUR_BOT_TOKEN``` with your Telegram bot token. You can obtain this token by creating a new bot through the BotFather on Telegram. For more information, visit https://core.telegram.org/bots#botfather.
-3. Replace ```YOUR_CHAT_ID``` with the desired chat ID where the bot should send messages. You can obtain the chat ID by sending a message to your bot and checking the chat.id property in the update received by the bot.
-or 
-Navigate to https://api.telegram.org/bot[YOUR_BOT_TOKEN]/getUpdates and check the chat.id property in the update received by the bot.
-4. Run the application using the command ```npm run dev```.
-5. Now, you can make a POST request to http://localhost:3000/api/sendMessage with a JSON payload containing a "message" property to send a message to the Telegram bot.
-```
-{
-  "message": "Hello from the API!"
-}
+`.env` (не коммитится):
 
 ```
-6. Now you can send requests using cURL. For example logs from your CI/CD pipeline.
-```curl -X POST -H "Content-Type: application/json" -d '{"message": "Error occured here ..."}' http://your-api-url/api/send-message```
+TELEGRAM_BOT_TOKEN=...      # от @BotFather
+TELEGRAM_CHAT_ID=...
+NTFC_KEY=...                # openssl rand -hex 32
+PORT=5001
+# HOST=127.0.0.1            # по умолчанию слушает только localhost (наружу — через nginx)
+```
+
+## Отправка
+
+Ключ — в пути (удобно хранить весь URL одним секретом) или в заголовке:
+
+```sh
+curl -X POST "https://mssge.ru/api/send-message/$NTFC_KEY" \
+  -H 'Content-Type: application/json' -d '{"message":"❌ deploy failed"}'
+
+curl -X POST https://mssge.ru/api/send-message \
+  -H "Authorization: Bearer $NTFC_KEY" \
+  -H 'Content-Type: application/json' -d '{"message":"✅ deployed","silent":true}'
+```
+
+- `silent: true` (или `?silent=1`) — сообщение придёт без звука и уведомления.
+  Используйте для отчётов и успешных деплоев; громкими оставляйте только то, на что надо реагировать.
+- Без ключа — `401`. Сообщения длиннее 4096 символов обрезаются.
