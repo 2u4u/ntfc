@@ -1,6 +1,5 @@
 const crypto = require('crypto');
 const express = require('express');
-const cron = require('node-cron');
 const { Telegram } = require('telegraf');
 const dotenv = require('dotenv');
 
@@ -73,12 +72,6 @@ app.post(['/api/send-message', '/api/send-message/:key'], async (req, res) => {
     console.error('Telegram error:', error.message);
     res.status(502).json({ error: 'Failed to send message to Telegram' });
   }
-});
-
-// Heartbeat at 09:00 and 21:00 — silent, it's not something to react to.
-cron.schedule('0 9,21 * * *', () => {
-  telegram.sendMessage(targetChatId, 'I am still alive!', { disable_notification: true })
-    .catch((error) => console.error('Failed to send alive notification:', error.message));
 });
 
 app.listen(PORT, HOST, () => {
